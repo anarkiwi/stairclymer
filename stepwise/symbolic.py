@@ -1,13 +1,13 @@
-"""Symbolic 6502 semantics over z3: deity-informant's p-code (what the MPU executes) interpreted
-over bitvectors, one term per live-out location. Branches fork and merge as if-then-else (dead
-arms pruned, path-forced values made constant); a counted shift loop becomes a variable shift.
+"""Symbolic 6502 semantics over z3: cloudchaymber's P-Code (``cloudchaymber.isa.lift``)
+interpreted over bitvectors, one term per live-out location. Branches fork and merge as
+if-then-else (dead arms pruned, path-forced values made constant); a counted shift loop becomes
+a variable shift.
 """
 
 from dataclasses import dataclass, field
 
 import z3
-from deity_informant import lift
-from deity_informant.lifter import bus_only
+from cloudchaymber.isa import bus_only, lift
 
 from jennings.opcodes import OPCODES
 

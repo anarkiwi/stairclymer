@@ -1,4 +1,4 @@
-"""jennings.superopt: symbolic semantics against the MPU, the search's alphabet semantics
+"""stepwise: symbolic semantics against the MPU, the search's alphabet semantics
 against the MPU, minimal-sequence searches, and the CUDA filter against numpy."""
 
 import random
@@ -8,9 +8,9 @@ import pytest
 import z3
 
 from jennings.devices.mpu6502 import MPU
-from jennings.superopt.alphabet import REGS, Alphabet, Instruction, apply
-from jennings.superopt.search import Problem, Search, cuda_available, search
-from jennings.superopt.symbolic import FLAGS, Spec, SymbolicError, Table, Var, execute, prove
+from stepwise.alphabet import REGS, Alphabet, Instruction, apply
+from stepwise.search import Problem, Search, cuda_available, search
+from stepwise.symbolic import FLAGS, Spec, SymbolicError, Table, Var, execute, prove
 
 ORIGIN = 0x1000
 SPEC = Spec(
@@ -190,7 +190,7 @@ def test_search_parameters_and_tables():
 
 @pytest.mark.skipif(not cuda_available(), reason="no CUDA device")
 def test_cuda_matches_numpy():
-    from jennings.superopt import cuda  # pylint: disable=import-outside-toplevel
+    from stepwise import cuda  # pylint: disable=import-outside-toplevel
 
     state = Search(_increment(), illegal=True)
     for n in (1, 2, 3):
@@ -202,7 +202,7 @@ def test_cuda_matches_numpy():
 
 
 def test_cli(capsys):
-    from jennings.superopt.__main__ import main  # pylint: disable=import-outside-toplevel
+    from stepwise.__main__ import main  # pylint: disable=import-outside-toplevel
 
     args = ["LDA $10; CLC; ADC #$01; STA $10", "--var", "v=0x10", "--out", "v"]
     assert main(args + ["--backend", "numpy"]) == 0
@@ -232,7 +232,7 @@ def test_cli(capsys):
 
 
 def test_cli_branching_idiom(capsys):
-    from jennings.superopt.__main__ import main, assemble  # pylint: disable=import-outside-toplevel
+    from stepwise.__main__ import main, assemble  # pylint: disable=import-outside-toplevel
 
     text = "LDA $10; BPL p; EOR #$FF; CLC; ADC #$01; p: STA $11"
     assert assemble(text) == bytes(

@@ -1,24 +1,24 @@
 # Superoptimiser
 
-`jennings.superopt` finds the shortest straight-line 6502 sequence equivalent to a reference
+`stepwise` finds the shortest straight-line 6502 sequence equivalent to a reference
 on a stated interface, and proves it with z3.
 
 ```bash
-pip install jennings[superopt]   # z3 + numpy
-pip install jennings[cuda]       # + CuPy, for an NVIDIA GPU
-python -m jennings.superopt 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
+pip install stepwise         # z3 + numpy
+pip install stepwise[cuda]   # + CuPy, for an NVIDIA GPU
+stepwise 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
 ```
 
 Code may branch: `name:` labels (alone or before a statement, `;` or newline separated)
 are resolved by `Assembler.assemble_program`.
 
 ```bash
-python -m jennings.superopt 'LDA $10; BPL p; EOR #$FF; CLC; ADC #$01; p: STA $11' \
+stepwise 'LDA $10; BPL p; EOR #$FF; CLC; ADC #$01; p: STA $11' \
     --var a=0x10 --var r=0x11 --out r
 ```
 
 ```python
-from jennings.superopt import Problem, Spec, Table, Var, execute, search
+from stepwise import Problem, Spec, Table, Var, execute, search
 
 spec = Spec(vars=(Var("v", 0x10, 2), Var("t", 0x12)), tables=(Table("F", 0x2000, 512),),
             params=("s",), entry={"C": 0}, outputs=("v",))
@@ -42,7 +42,7 @@ refused. Decimal mode is not modelled: sequences are equivalent with the decimal
 ## Semantics
 
 `execute(memory, start, end, spec, immediates)` runs code symbolically: each instruction is
-lifted by deity-informant (the lifter the MPU executes) and its p-code interpreted over z3
+lifted by cloudchaymber (`cloudchaymber.isa.lift`) and its P-Code interpreted over z3
 bitvectors. A conditional branch forks; the arms merge as if-then-else, an infeasible arm is
 pruned and a value the path forces constant becomes that constant. A counted loop (`DEX` or
 `DEY`, `BNE` back) whose body shifts one variable by one bit is summarised as a variable shift
@@ -75,6 +75,6 @@ The CUDA path needs CuPy and a device (`cuda_available()`); tests skip it otherw
 `docker/cuda.Dockerfile` run the tests with a GPU:
 
 ```bash
-docker build -f docker/cuda.Dockerfile -t jennings-cuda .
-docker run --rm --gpus all jennings-cuda
+docker build -f docker/cuda.Dockerfile -t stepwise-cuda .
+docker run --rm --gpus all stepwise-cuda
 ```

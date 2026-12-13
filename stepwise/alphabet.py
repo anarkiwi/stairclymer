@@ -252,7 +252,7 @@ def _shift(state, value, mnemonic):
     return result
 
 
-def apply(state: dict, code, rows, operand, slot_of=None) -> None:
+def apply(state: dict, code, rows, operand) -> None:
     """Applies instruction ``code`` (an :meth:`Alphabet.code`) to the batch ``rows`` of
     ``state`` (arrays of registers and flags, ``M`` the variable bytes ``[row, slot]``),
     ``operand`` the operand byte of each row; a store or read-modify-write writes slot

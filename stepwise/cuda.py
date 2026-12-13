@@ -8,7 +8,7 @@ import functools
 import cupy as cp  # pylint: disable=import-error
 import numpy as np
 
-from jennings.superopt.alphabet import MNEMONICS
+from stepwise.alphabet import MNEMONICS
 
 MAX_LENGTH = 12
 LAUNCH = 1 << 30
