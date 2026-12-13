@@ -24,8 +24,8 @@ jobs:
           target: test
           build-args: PYTHON_VERSION=${{ matrix.python }}
           load: true
-          tags: stepwise:test
+          tags: stairclymer:test
           cache-from: type=gha,scope=py${{ matrix.python }}
           cache-to: type=gha,mode=max,scope=py${{ matrix.python }}
       - name: Test
-        run: docker run --rm stepwise:test
+        run: docker run --rm stairclymer:test

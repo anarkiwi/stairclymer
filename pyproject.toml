@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stepwise"
+name = "stairclymer"
 version = "0.1.0"
 description = "A 6502/6510 superoptimiser: minimal equivalent straight-line code, proved with z3."
 readme = "README.md"
@@ -38,22 +38,22 @@ dev = [
 ]
 
 [project.scripts]
-stepwise = "stepwise.__main__:main"
+stairclymer = "stairclymer.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/anarkiwi/stepwise"
-Repository = "https://github.com/anarkiwi/stepwise"
+Homepage = "https://github.com/anarkiwi/stairclymer"
+Repository = "https://github.com/anarkiwi/stairclymer"
 
 [tool.setuptools.packages.find]
-include = ["stepwise*"]
+include = ["stairclymer*"]
 
 [tool.pytest.ini_options]
 timeout = 300
 timeout_method = "thread"
 
 [tool.coverage.run]
-source = ["stepwise"]
-omit = ["stepwise/cuda.py"]
+source = ["stairclymer"]
+omit = ["stairclymer/cuda.py"]
 
 [tool.black]
 line-length = 100
@@ -83,7 +83,7 @@ disable = [
 
 # Code here must not duplicate code its dependencies already export (pysayme).
 [tool.pysayme]
-roots = ["stepwise", "tests"]
+roots = ["stairclymer", "tests"]
 behaviour = true
 
 [tool.pysayme.ignore-dists]

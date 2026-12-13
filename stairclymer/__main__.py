@@ -1,4 +1,4 @@
-"""``stepwise "LDA $10; CLC; ADC #$01; STA $10" --var v=0x10 --out v``:
+"""``stairclymer "LDA $10; CLC; ADC #$01; STA $10" --var v=0x10 --out v``:
 the minimal sequence for straight-line code, its size, cycles and the search's rate."""
 
 import argparse
@@ -7,8 +7,8 @@ import sys
 from jennings.assembler import Assembler
 from jennings.devices.mpu6502 import MPU
 from jennings.disassembler import Disassembler
-from stepwise.search import Problem, search
-from stepwise.symbolic import Spec, Table, Var
+from stairclymer.search import Problem, search
+from stairclymer.symbolic import Spec, Table, Var
 
 ORIGIN = 0x1000
 
@@ -39,7 +39,7 @@ def listing(code: bytes, origin: int = ORIGIN) -> list:
 
 def main(argv=None) -> int:
     """Searches for the minimal equivalent of the code given."""
-    parser = argparse.ArgumentParser(prog="stepwise", description=__doc__)
+    parser = argparse.ArgumentParser(prog="stairclymer", description=__doc__)
     parser.add_argument("code", help="';'-separated statements, `name:` labels allowed")
     parser.add_argument("--var", action="append", default=[], help="name=address[:size]")
     parser.add_argument("--table", action="append", default=[], help="name=address[:length]")
