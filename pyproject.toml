@@ -34,7 +34,7 @@ dev = [
     "pytest-timeout",
     "black",
     "pylint",
-    "pysayme>=0.6.0",
+    "pysayme>=0.8.1",
 ]
 
 [project.scripts]
