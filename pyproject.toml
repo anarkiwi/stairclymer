@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stepwise"
+version = "0.1.0"
+description = "A 6502/6510 superoptimiser: minimal equivalent straight-line code, proved with z3."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Josh Bailey", email = "josh@overlyspecific.com" }]
+keywords = ["6502", "6510", "superoptimizer", "z3"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Software Development :: Compilers",
+]
+dependencies = [
+    "cloudchaymber>=0.1.0",
+    "jennings>=0.37.0",
+    "numpy>=1.23",
+    "z3-solver>=4.12",
+]
+
+[project.optional-dependencies]
+cuda = ["cupy-cuda12x>=13"]
+dev = [
+    "pytest",
+    "pytest-xdist",
+    "pytest-cov",
+    "pytest-timeout",
+    "black",
+    "pylint",
+    "pysayme>=0.6.0",
+]
+
+[project.scripts]
+stepwise = "stepwise.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/anarkiwi/stepwise"
+Repository = "https://github.com/anarkiwi/stepwise"
+
+[tool.setuptools.packages.find]
+include = ["stepwise*"]
+
+[tool.pytest.ini_options]
+timeout = 300
+timeout_method = "thread"
+
+[tool.coverage.run]
+source = ["stepwise"]
+omit = ["stepwise/cuda.py"]
+
+[tool.black]
+line-length = 100
+
+[tool.pylint.main]
+fail-under = 10
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-locals",
+    "too-many-branches",
+    "too-many-statements",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-instance-attributes",
+    "too-many-return-statements",
+    "invalid-name",
+    "duplicate-code",
+]
+
+# Code here must not duplicate code its dependencies already export (pysayme).
+[tool.pysayme]
+roots = ["stepwise", "tests"]
+behaviour = true
+
+[tool.pysayme.ignore-dists]
+pytest = "test runner: tests call it, they do not reimplement it"
+pytest-xdist = "test runner plugin"
+pytest-cov = "test runner plugin"
+pytest-timeout = "test runner plugin"
+black = "formatter, never imported"
+pylint = "linter, never imported"
+pysayme = "the gate itself"
