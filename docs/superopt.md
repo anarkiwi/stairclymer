@@ -1,24 +1,24 @@
 # Superoptimiser
 
-`stepwise` finds the shortest straight-line 6502 sequence equivalent to a reference
+`stairclymer` finds the shortest straight-line 6502 sequence equivalent to a reference
 on a stated interface, and proves it with z3.
 
 ```bash
-pip install stepwise         # z3 + numpy
-pip install stepwise[cuda]   # + CuPy, for an NVIDIA GPU
-stepwise 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
+pip install stairclymer       # z3 + numpy
+pip install stairclymer[cuda] # + CuPy, for an NVIDIA GPU
+stairclymer 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
 ```
 
 Code may branch: `name:` labels (alone or before a statement, `;` or newline separated)
 are resolved by `Assembler.assemble_program`.
 
 ```bash
-stepwise 'LDA $10; BPL p; EOR #$FF; CLC; ADC #$01; p: STA $11' \
+stairclymer 'LDA $10; BPL p; EOR #$FF; CLC; ADC #$01; p: STA $11' \
     --var a=0x10 --var r=0x11 --out r
 ```
 
 ```python
-from stepwise import Problem, Spec, Table, Var, execute, search
+from stairclymer import Problem, Spec, Table, Var, execute, search
 
 spec = Spec(vars=(Var("v", 0x10, 2), Var("t", 0x12)), tables=(Table("F", 0x2000, 512),),
             params=("s",), entry={"C": 0}, outputs=("v",))
@@ -75,6 +75,6 @@ The CUDA path needs CuPy and a device (`cuda_available()`); tests skip it otherw
 `docker/cuda.Dockerfile` run the tests with a GPU:
 
 ```bash
-docker build -f docker/cuda.Dockerfile -t stepwise-cuda .
-docker run --rm --gpus all stepwise-cuda
+docker build -f docker/cuda.Dockerfile -t stairclymer-cuda .
+docker run --rm --gpus all stairclymer-cuda
 ```

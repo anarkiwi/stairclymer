@@ -10,8 +10,8 @@ import numpy as np
 
 from jennings.devices.mpu6502 import MPU
 from jennings.opcodes import MODE_LEN, OPCODES
-from stepwise.alphabet import REGS, Alphabet, apply
-from stepwise.symbolic import FLAGS, REGISTERS, Spec, execute, prove
+from stairclymer.alphabet import REGS, Alphabet, apply
+from stairclymer.symbolic import FLAGS, REGISTERS, Spec, execute, prove
 
 CHUNK = 1 << 16
 FILTER = 4
@@ -275,12 +275,12 @@ def search(problem: Problem, *, backend="auto", max_bytes=None, max_length=8, **
         backend = "cuda" if cuda_available() else "numpy"
     if backend == "cuda":
         try:
-            from stepwise.cuda import (  # pylint: disable=import-outside-toplevel
+            from stairclymer.cuda import (  # pylint: disable=import-outside-toplevel
                 candidates as gpu_candidates,
             )
         except ImportError as err:
             raise RuntimeError(
-                "backend 'cuda' needs CuPy: pip install stepwise[cuda] (or use backend='numpy')"
+                "backend 'cuda' needs CuPy: pip install stairclymer[cuda] (or use backend='numpy')"
             ) from err
 
         def find(n, budget):

@@ -1,7 +1,7 @@
 name: Publish
 
-# Publishes to PyPI via trusted publishing (OIDC): project stepwise, owner anarkiwi,
-# repo anarkiwi/stepwise, workflow publish.yml, environment pypi.
+# Publishes to PyPI via trusted publishing (OIDC): project stairclymer, owner anarkiwi,
+# repo anarkiwi/stairclymer, workflow publish.yml, environment pypi.
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install dist/*.whl
           cd "$RUNNER_TEMP"
-          /tmp/smoke/bin/stepwise 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
+          /tmp/smoke/bin/stairclymer 'LDA $10; CLC; ADC #$01; STA $10' --var v=0x10 --out v
       - uses: actions/upload-artifact@v7
         with:
           name: dist
