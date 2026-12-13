@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cuda = ["cupy-cuda12x>=13"]
+cuda = ["cupy-cuda12x>=14.2.0"]
 dev = [
     "pytest",
     "pytest-xdist",
