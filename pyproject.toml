@@ -21,7 +21,7 @@ classifiers = [
 dependencies = [
     "cloudchaymber>=0.1.0",
     "jennings>=0.37.0",
-    "numpy>=1.23",
+    "numpy>=2.5.5",
     "z3-solver>=4.12",
 ]
 
