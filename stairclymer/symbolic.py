@@ -7,9 +7,7 @@ a variable shift.
 from dataclasses import dataclass, field
 
 import z3
-from cloudchaymber.isa import bus_only, lift
-
-from jennings.opcodes import OPCODES
+from cloudchaymber.isa import OPCODES, bus_only, lift
 
 REGISTERS = {"A": 0, "X": 1, "Y": 2}
 FLAGS = {"C": 8, "Z": 9, "I": 10, "D": 11, "V": 13, "N": 14}
