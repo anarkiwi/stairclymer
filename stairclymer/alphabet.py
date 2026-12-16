@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from jennings.opcodes import CYCLES, ILLEGAL_OPCODES, MODE_LEN, OPCODES
+from cloudchaymber.isa import CYCLES, ILLEGAL_OPCODES, MODE_LEN, OPCODES
 
 REGS = ("A", "X", "Y", "C", "Z", "N", "V")
 IMPLIED = "TAX TAY TXA TYA INX INY DEX DEY CLC SEC".split()
