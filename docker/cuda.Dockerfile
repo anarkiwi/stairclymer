@@ -5,7 +5,7 @@ RUN python3 -m venv /venv
 ENV PATH=/venv/bin:$PATH
 WORKDIR /src
 COPY pyproject.toml .
-RUN pip install --no-cache-dir "cupy-cuda12x>=13" "cloudchaymber>=0.1.0" "jennings>=0.37.0" \
+RUN pip install --no-cache-dir "cupy-cuda12x>=13" "cloudchaymber>=0.13.0" "dejennings>=0.1.1" "jennings>=0.39.0" \
     "z3-solver>=4.12" numpy pytest pytest-xdist pytest-timeout
 
 FROM base

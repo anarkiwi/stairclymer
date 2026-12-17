@@ -4,9 +4,9 @@ the minimal sequence for straight-line code, its size, cycles and the search's r
 import argparse
 import sys
 
+from dejennings import insn_text
 from jennings.assembler import Assembler
 from jennings.devices.mpu6502 import MPU
-from jennings.disassembler import Disassembler
 from stairclymer.search import Problem, search
 from stairclymer.symbolic import Spec, Table, Var
 
@@ -27,11 +27,11 @@ def assemble(text: str, origin: int = ORIGIN) -> bytes:
 
 def listing(code: bytes, origin: int = ORIGIN) -> list:
     """The statements of ``code``."""
-    mpu = MPU()
-    mpu.memory[origin : origin + len(code)] = list(code)
-    out, pc, disassembler = [], origin, Disassembler(mpu)
+    mem = bytearray(0x10000)
+    mem[origin : origin + len(code)] = code
+    out, pc = [], origin
     while pc < origin + len(code):
-        size, text = disassembler.instruction_at(pc)
+        size, text = insn_text(mem, pc)
         out.append(text)
         pc += size
     return out
