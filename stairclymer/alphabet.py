@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from cloudchaymber import alu
+from cloudchaymber.flow.semantics import role
 from cloudchaymber.isa import CYCLES, ILLEGAL_OPCODES, MODE_LEN, OPCODES
 
 REGS = ("A", "X", "Y", "C", "Z", "N", "V")
@@ -46,52 +48,6 @@ STABLE_ILLEGAL = {
     "SBX": ("imm",),
 }
 MNEMONICS = tuple(FORMS) + tuple(STABLE_ILLEGAL)
-_NZ = {"N", "Z"}
-_EFFECTS = {
-    "LDA": ((), ("A",)),
-    "LDX": ((), ("X",)),
-    "LDY": ((), ("Y",)),
-    "STA": (("A",), ("m",)),
-    "STX": (("X",), ("m",)),
-    "STY": (("Y",), ("m",)),
-    "TAX": (("A",), ("X",)),
-    "TAY": (("A",), ("Y",)),
-    "TXA": (("X",), ("A",)),
-    "TYA": (("Y",), ("A",)),
-    "ADC": (("A", "C"), ("A", "C", "V")),
-    "SBC": (("A", "C"), ("A", "C", "V")),
-    "AND": (("A",), ("A",)),
-    "ORA": (("A",), ("A",)),
-    "EOR": (("A",), ("A",)),
-    "CMP": (("A",), ("C",)),
-    "CPX": (("X",), ("C",)),
-    "CPY": (("Y",), ("C",)),
-    "ASL": (("t",), ("t", "C")),
-    "LSR": (("t",), ("t", "C")),
-    "ROL": (("t", "C"), ("t", "C")),
-    "ROR": (("t", "C"), ("t", "C")),
-    "INC": (("m",), ("m",)),
-    "DEC": (("m",), ("m",)),
-    "INX": (("X",), ("X",)),
-    "INY": (("Y",), ("Y",)),
-    "DEX": (("X",), ("X",)),
-    "DEY": (("Y",), ("Y",)),
-    "CLC": ((), ("C",)),
-    "SEC": ((), ("C",)),
-    "LAX": ((), ("A", "X")),
-    "SAX": (("A", "X"), ("m",)),
-    "DCP": (("m", "A"), ("m", "C")),
-    "ISC": (("m", "A", "C"), ("m", "A", "C", "V")),
-    "SLO": (("m", "A"), ("m", "A", "C")),
-    "RLA": (("m", "A", "C"), ("m", "A", "C")),
-    "SRE": (("m", "A"), ("m", "A", "C")),
-    "RRA": (("m", "A", "C"), ("m", "A", "C", "V")),
-    "ANC": (("A",), ("A", "C")),
-    "ALR": (("A",), ("A", "C")),
-    "SBX": (("A", "X"), ("X", "C")),
-}
-_NO_NZ = {"STA", "STX", "STY", "CLC", "SEC", "SAX"}
-_READS_MEMORY = set("LDA LDX LDY LAX ADC SBC AND ORA EOR CMP CPX CPY".split())
 _MODES = {"imm": "imm", "acc": "acc", "impl": "impl", "tabx": "absx", "taby": "absy"}
 ENCODE = {}
 for _op, (_m, _mode) in sorted(OPCODES.items(), key=lambda e: (e[0] in ILLEGAL_OPCODES, e[0])):
@@ -187,21 +143,15 @@ class Alphabet:
 
     def effects(self, ins: Instruction) -> tuple:
         """``(reads, writes)``: the locations ``ins`` reads and writes (registers, flags,
-        ``("m", slot)``)."""
-        reads, writes = (set(x) for x in _EFFECTS[ins.mnemonic])
-        cell = ("m", ins.operand)
-        target = cell if ins.form == "var" else "A"
-        for group in (reads, writes):
-            for token, value in (("m", cell), ("t", target)):
-                if token in group:
-                    group.discard(token)
-                    group.add(value)
-        if ins.form == "var" and ins.mnemonic in _READS_MEMORY:
-            reads.add(cell)
-        if ins.form in ("tabx", "taby"):
-            reads.add(ins.form[-1].upper())
-        if ins.mnemonic not in _NO_NZ:
-            writes |= _NZ
+        ``("m", slot)``), from its opcode's cloudchaymber :func:`role`."""
+        r = role(self.opcode(ins))
+        reads, writes = set(r.reads) & set(REGS), set(r.writes) & set(REGS)
+        if ins.form == "var":
+            cell = ("m", ins.operand)
+            if r.loads:
+                reads.add(cell)
+            if r.stores:
+                writes.add(cell)
         return frozenset(reads), frozenset(writes)
 
     def pruning(self, outputs) -> tuple:
@@ -221,35 +171,10 @@ class Alphabet:
         return allowed, last
 
 
-def _nz(state, value):
-    state["N"] = (value >> 7) & 1
-    state["Z"] = (value == 0).astype(value.dtype)
-
-
-def _adc(state, value):
-    a = state["A"]
-    total = a + value + state["C"]
-    result = total & 0xFF
-    state["V"] = ((~(a ^ value) & (a ^ result) & 0x80) != 0).astype(a.dtype)
-    state["C"] = (total > 0xFF).astype(a.dtype)
-    state["A"] = result
-    _nz(state, result)
-
-
-def _compare(state, reg, value):
-    state["C"] = (reg >= value).astype(reg.dtype)
-    _nz(state, (reg - value) & 0xFF)
-
-
-def _shift(state, value, mnemonic):
-    carry = state["C"]
-    if mnemonic in ("ASL", "ROL", "SLO", "RLA"):
-        result = ((value << 1) | (carry if mnemonic in ("ROL", "RLA") else 0)) & 0xFF
-        state["C"] = (value >> 7) & 1
-    else:
-        result = (value >> 1) | ((carry << 7) if mnemonic in ("ROR", "RRA") else 0)
-        state["C"] = value & 1
-    return result
+def _set(state, regs, out):
+    """Assign cloudchaymber ``alu`` results ``out`` to ``regs`` (``M`` the slot byte)."""
+    for reg, value in zip(regs, out):
+        state[reg] = value
 
 
 def apply(state: dict, code, rows, operand) -> None:
@@ -257,74 +182,57 @@ def apply(state: dict, code, rows, operand) -> None:
     ``state`` (arrays of registers and flags, ``M`` the variable bytes ``[row, slot]``),
     ``operand`` the operand byte of each row; a store or read-modify-write writes slot
     ``code[2]``."""
-    # pylint: disable=too-many-branches,too-many-statements
+    # pylint: disable=too-many-branches,too-many-locals
     mnemonic = MNEMONICS[code[0]]
     sub = {k: v[rows] for k, v in state.items()}
     slot = code[2]
+    a, x, y, c = sub["A"], sub["X"], sub["Y"], sub["C"]
+    memory = sub["M"][:, slot]
+    out = {}
     if mnemonic in ("LDA", "LDX", "LDY", "LAX"):
+        n, z = alu.nz(operand)
+        out = {"N": n, "Z": z}
         for reg in {"LDA": "A", "LDX": "X", "LDY": "Y", "LAX": "AX"}[mnemonic]:
-            sub[reg] = operand
-        _nz(sub, operand)
+            out[reg] = operand
     elif mnemonic in ("STA", "STX", "STY", "SAX"):
-        value = {"STA": sub["A"], "STX": sub["X"], "STY": sub["Y"]}.get(mnemonic)
-        sub["M"][:, slot] = value if value is not None else sub["A"] & sub["X"]
+        out["M"] = {"STA": a, "STX": x, "STY": y, "SAX": a & x}[mnemonic]
     elif mnemonic in ("TAX", "TAY", "TXA", "TYA"):
-        sub[mnemonic[2]] = sub[mnemonic[1]]
-        _nz(sub, sub[mnemonic[2]])
+        value = sub[mnemonic[1]]
+        _set(out, (mnemonic[2], "N", "Z"), (value,) + alu.nz(value))
     elif mnemonic in ("ADC", "SBC"):
-        _adc(sub, operand if mnemonic == "ADC" else operand ^ 0xFF)
+        fn = alu.adc if mnemonic == "ADC" else alu.sbc
+        _set(out, "ANVZC", fn(a, operand, c, flags=True))
     elif mnemonic in ("AND", "ORA", "EOR"):
-        a = sub["A"]
-        sub["A"] = {"AND": a & operand, "ORA": a | operand, "EOR": a ^ operand}[mnemonic]
-        _nz(sub, sub["A"])
+        fn = {"AND": alu.and_, "ORA": alu.ora, "EOR": alu.eor}[mnemonic]
+        _set(out, "ANZ", fn(a, operand))
     elif mnemonic in ("CMP", "CPX", "CPY"):
-        _compare(sub, sub[{"CMP": "A", "CPX": "X", "CPY": "Y"}[mnemonic]], operand)
+        _set(out, "NZC", alu.cmp(sub[{"CMP": "A", "CPX": "X", "CPY": "Y"}[mnemonic]], operand))
     elif mnemonic in ("ASL", "LSR", "ROL", "ROR"):
-        value = sub["A"] if code[1] == 0 else sub["M"][:, slot]
-        result = _shift(sub, value, mnemonic)
-        if code[1] == 0:
-            sub["A"] = result
-        else:
-            sub["M"][:, slot] = result
-        _nz(sub, result)
+        fn = {"ASL": alu.asl, "LSR": alu.lsr, "ROL": alu.rol, "ROR": alu.ror}[mnemonic]
+        value = a if code[1] == 0 else memory
+        args = (value, c) if mnemonic in ("ROL", "ROR") else (value,)
+        _set(out, ("A" if code[1] == 0 else "M", "N", "Z", "C"), fn(*args))
     elif mnemonic in ("INC", "DEC"):
-        result = (sub["M"][:, slot] + (1 if mnemonic == "INC" else 255)) & 0xFF
-        sub["M"][:, slot] = result
-        _nz(sub, result)
+        _set(out, "MNZ", (alu.inc if mnemonic == "INC" else alu.dec)(memory))
     elif mnemonic in ("INX", "INY", "DEX", "DEY"):
         reg = mnemonic[2]
-        sub[reg] = (sub[reg] + (1 if mnemonic[0] == "I" else 255)) & 0xFF
-        _nz(sub, sub[reg])
+        _set(out, (reg, "N", "Z"), (alu.inc if mnemonic[0] == "I" else alu.dec)(sub[reg]))
     elif mnemonic in ("CLC", "SEC"):
-        sub["C"] = np.full_like(sub["C"], int(mnemonic == "SEC"))
-    elif mnemonic in ("DCP", "ISC"):
-        result = (sub["M"][:, slot] + (255 if mnemonic == "DCP" else 1)) & 0xFF
-        sub["M"][:, slot] = result
-        if mnemonic == "DCP":
-            _compare(sub, sub["A"], result)
-        else:
-            _adc(sub, result ^ 0xFF)
-    elif mnemonic in ("SLO", "RLA", "SRE", "RRA"):
-        result = _shift(sub, sub["M"][:, slot], mnemonic)
-        sub["M"][:, slot] = result
-        if mnemonic == "RRA":
-            _adc(sub, result)
-        else:
-            a = sub["A"]
-            sub["A"] = {"SLO": a | result, "RLA": a & result, "SRE": a ^ result}[mnemonic]
-            _nz(sub, sub["A"])
-    elif mnemonic == "ANC":
-        sub["A"] = sub["A"] & operand
-        _nz(sub, sub["A"])
-        sub["C"] = sub["N"].copy()
-    elif mnemonic == "ALR":
-        value = sub["A"] & operand
-        sub["C"] = value & 1
-        sub["A"] = value >> 1
-        _nz(sub, sub["A"])
+        out["C"] = np.full_like(c, int(mnemonic == "SEC"))
+    elif mnemonic == "DCP":
+        _set(out, "NZCM", alu.dcp(a, memory))
+    elif mnemonic in ("ISC", "RRA"):
+        _set(out, "ANVZCM", (alu.isc if mnemonic == "ISC" else alu.rra)(a, memory, c))
+    elif mnemonic in ("SLO", "SRE"):
+        _set(out, "ANZCM", (alu.slo if mnemonic == "SLO" else alu.sre)(a, memory))
+    elif mnemonic == "RLA":
+        _set(out, "ANZCM", alu.rla(a, memory, c))
+    elif mnemonic in ("ANC", "ALR"):
+        _set(out, "ANZC", (alu.anc if mnemonic == "ANC" else alu.alr)(a, operand))
     elif mnemonic == "SBX":
-        value = sub["A"] & sub["X"]
-        _compare(sub, value, operand)
-        sub["X"] = (value - operand) & 0xFF
+        _set(out, "XNZC", alu.sbx(a, x, operand))
+    if "M" in out:
+        sub["M"][:, slot] = out.pop("M")
+    sub.update(out)
     for k, v in sub.items():
         state[k][rows] = v
