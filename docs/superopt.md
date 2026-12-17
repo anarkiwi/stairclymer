@@ -60,8 +60,9 @@ by the counter (0 meaning 256); other loops unroll and need a bounded counter. C
    order; the last instruction must write a live-out location.
 3. **Filter.** Each candidate runs on test vectors (random variables, tables, parameters and
    symbolic entry registers; the reference's live-outs computed on the jennings MPU). numpy
-   evaluates chunks of the index space; the CUDA kernel runs one thread per candidate index.
-   The alphabet semantics are tested against the MPU instruction by instruction, and the
+   evaluates chunks of the index space with cloudchaymber's `alu` over whole arrays; the CUDA
+   kernel runs one thread per candidate index. An instruction's reads and writes for pruning
+   are its opcode's cloudchaymber `flow.semantics.role`. The alphabet semantics are tested against the MPU instruction by instruction, and the
    kernel against numpy; a semantic slip could only drop a candidate, never admit one.
 4. **Proof.** Survivors, fewest bytes then cycles then enumeration order, are proved equal to
    the reference with z3 on the symbolic semantics; the first proved is the result. Lengths
