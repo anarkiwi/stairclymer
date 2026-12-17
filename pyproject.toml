@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stairclymer"
-version = "0.1.1"
+version = "0.1.2"
 description = "A 6502/6510 superoptimiser: minimal equivalent straight-line code, proved with z3."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -20,6 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "cloudchaymber>=0.6.0",
+    "dejennings>=0.1.1",
     "jennings>=0.39.0",
     "numpy>=1.23",
     "z3-solver>=4.12",
