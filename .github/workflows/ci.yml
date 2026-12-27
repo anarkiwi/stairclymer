@@ -33,3 +33,12 @@ jobs:
           cache-to: type=gha,mode=max,scope=py${{ matrix.python }}
       - name: Test
         run: docker run --rm stairclymer:test
+  ci:
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
