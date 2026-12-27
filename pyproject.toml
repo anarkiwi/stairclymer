@@ -35,7 +35,7 @@ dev = [
     "pytest-timeout",
     "black",
     "pylint",
-    "pysayme>=0.6.0",
+    "pysayme>=0.15",
 ]
 
 [project.scripts]
@@ -86,12 +86,6 @@ disable = [
 [tool.pysayme]
 roots = ["stairclymer", "tests"]
 behaviour = true
-
-[tool.pysayme.ignore-dists]
-pytest = "test runner: tests call it, they do not reimplement it"
-pytest-xdist = "test runner plugin"
-pytest-cov = "test runner plugin"
-pytest-timeout = "test runner plugin"
-black = "formatter, never imported"
-pylint = "linter, never imported"
-pysayme = "the gate itself"
+strict-roots = true
+strict-reasons = true
+vectorize = true
