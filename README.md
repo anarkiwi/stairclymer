@@ -2,7 +2,7 @@
 
 A 6502/6510 superoptimiser: the shortest straight-line sequence equivalent to a reference on a
 stated interface, found by an enumerative search over test vectors (numpy, or CUDA) and proved
-with z3 over cloudchaymber's P-Code semantics.
+with z3 over deity-informant-6502's P-Code semantics.
 
 ## Install
 

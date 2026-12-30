@@ -1,4 +1,4 @@
-"""Symbolic 6502 semantics over z3: cloudchaymber's P-Code (``cloudchaymber.isa.lift``)
+"""Symbolic 6502 semantics over z3: CPU P-Code (``deity_informant_6502.isa.lift``)
 interpreted over bitvectors, one term per live-out location. Branches fork and merge as
 if-then-else (dead arms pruned, path-forced values made constant); a counted shift loop becomes
 a variable shift.
@@ -7,7 +7,7 @@ a variable shift.
 from dataclasses import dataclass, field
 
 import z3
-from cloudchaymber.isa import OPCODES, bus_only, lift
+from deity_informant_6502.isa import OPCODES, bus_only, lift
 
 REGISTERS = {"A": 0, "X": 1, "Y": 2}
 FLAGS = {"C": 8, "Z": 9, "I": 10, "D": 11, "V": 13, "N": 14}
