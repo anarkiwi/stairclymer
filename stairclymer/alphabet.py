@@ -5,9 +5,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from cloudchaymber import alu
-from cloudchaymber.flow.semantics import role
-from cloudchaymber.isa import CYCLES, ILLEGAL_OPCODES, MODE_LEN, OPCODES
+from deity_informant_6502 import alu
+from deity_informant_6502.isa import CYCLES, ILLEGAL_OPCODES, MODE_LEN, OPCODES
+from deity_informant_analysis.flow.semantics import role
 
 REGS = ("A", "X", "Y", "C", "Z", "N", "V")
 IMPLIED = "TAX TAY TXA TYA INX INY DEX DEY CLC SEC".split()
@@ -143,7 +143,7 @@ class Alphabet:
 
     def effects(self, ins: Instruction) -> tuple:
         """``(reads, writes)``: the locations ``ins`` reads and writes (registers, flags,
-        ``("m", slot)``), from its opcode's cloudchaymber :func:`role`."""
+        ``("m", slot)``), from its opcode's deity_informant_6502 :func:`role`."""
         r = role(self.opcode(ins))
         reads, writes = set(r.reads) & set(REGS), set(r.writes) & set(REGS)
         if ins.form == "var":
@@ -172,7 +172,7 @@ class Alphabet:
 
 
 def _set(state, regs, out):
-    """Assign cloudchaymber ``alu`` results ``out`` to ``regs`` (``M`` the slot byte)."""
+    """Assign deity_informant_6502 ``alu`` results ``out`` to ``regs`` (``M`` the slot byte)."""
     for reg, value in zip(regs, out):
         state[reg] = value
 

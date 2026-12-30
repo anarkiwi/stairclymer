@@ -42,7 +42,7 @@ refused. Decimal mode is not modelled: sequences are equivalent with the decimal
 ## Semantics
 
 `execute(memory, start, end, spec, immediates)` runs code symbolically: each instruction is
-lifted by cloudchaymber (`cloudchaymber.isa.lift`) and its P-Code interpreted over z3
+lifted by deity-informant-6502 (`deity_informant_6502.isa.lift`) and its P-Code interpreted over z3
 bitvectors. A conditional branch forks; the arms merge as if-then-else, an infeasible arm is
 pruned and a value the path forces constant becomes that constant. A counted loop (`DEX` or
 `DEY`, `BNE` back) whose body shifts one variable by one bit is summarised as a variable shift
@@ -60,9 +60,9 @@ by the counter (0 meaning 256); other loops unroll and need a bounded counter. C
    order; the last instruction must write a live-out location.
 3. **Filter.** Each candidate runs on test vectors (random variables, tables, parameters and
    symbolic entry registers; the reference's live-outs computed on the jennings MPU). numpy
-   evaluates chunks of the index space with cloudchaymber's `alu` over whole arrays; the CUDA
+   evaluates chunks of the index space with deity-informant-6502's `alu` over whole arrays; the CUDA
    kernel runs one thread per candidate index. An instruction's reads and writes for pruning
-   are its opcode's cloudchaymber `flow.semantics.role`. The alphabet semantics are tested against the MPU instruction by instruction, and the
+   are its opcode's deity-informant-analysis `flow.semantics.role`. The alphabet semantics are tested against the MPU instruction by instruction, and the
    kernel against numpy; a semantic slip could only drop a candidate, never admit one.
 4. **Proof.** Survivors, fewest bytes then cycles then enumeration order, are proved equal to
    the reference with z3 on the symbolic semantics; the first proved is the result. Lengths

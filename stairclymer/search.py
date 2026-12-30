@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from cloudchaymber.isa import MODE_LEN, OPCODES
+from deity_informant_6502.isa import MODE_LEN, OPCODES
 from jennings.devices.mpu6502 import MPU
 from stairclymer.alphabet import REGS, Alphabet, apply
 from stairclymer.symbolic import FLAGS, REGISTERS, Spec, execute, prove
